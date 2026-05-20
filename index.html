@@ -250,6 +250,28 @@ h1 em { color: var(--accent); font-style: normal; display: block; }
   </div>
 </div>
 
+<!-- CELEBRAÇÃO 100 DIAS -->
+<div class="confirm-overlay" id="celebrationOverlay">
+  <div class="confirm-box" style="max-width:360px">
+    <div style="font-size:56px;margin-bottom:8px">🏆</div>
+    <div class="confirm-title" style="font-size:32px;color:var(--accent)">100 DIAS!</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.7;margin:12px 0 8px">
+      Você completou o desafio.<br>
+      Ombro, perna e core fortes.<br>
+      Tênis melhor. Físico melhor.<br><br>
+      <span id="cycleStats" style="color:var(--text)"></span>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:16px">
+      <div style="font-size:10px;font-weight:700;letter-spacing:2px;color:var(--muted);margin-bottom:8px">HISTÓRICO SALVO</div>
+      <div id="cycleHistory" style="font-size:12px;color:var(--text);line-height:1.8"></div>
+    </div>
+    <div class="confirm-btns" style="flex-direction:column;gap:8px">
+      <button class="confirm-ok" style="background:var(--accent);color:#000;font-size:14px;padding:14px" onclick="startNewCycle()">🔁 Começar Ciclo 2</button>
+      <button class="confirm-cancel" style="font-size:12px" onclick="closeCelebration()">Continuar vendo histórico</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // SVG animados inline — sem dependência de URL externa, funciona em qualquer celular
 const SVGS = {
@@ -1207,7 +1229,54 @@ function renderProgress() {
   const d = state.day || 0;
   document.getElementById('dayNum').textContent = d;
   document.getElementById('pCount').textContent = `Dia ${d} / 100`;
-  document.getElementById('pBar').style.width = d + '%';
+  document.getElementById('pBar').style.width = Math.min(d, 100) + '%';
+  if (d >= 100 && !state.celebrationShown) {
+    state.celebrationShown = true;
+    save();
+    setTimeout(showCelebration, 600);
+  }
+}
+
+// ─── CICLOS ──────────────────────────────────────────────────────────
+function showCelebration() {
+  const cycles = state.cycles || [];
+  const weeksOk = (state.weeksCompleted || []).length;
+  document.getElementById('cycleStats').innerHTML =
+    `${weeksOk} semanas completas · Ciclo ${cycles.length + 1}`;
+
+  // Histórico de ciclos anteriores
+  let histHtml = cycles.length === 0
+    ? '<span style="color:var(--muted);font-size:11px">Primeiro ciclo concluído! 🎉</span>'
+    : cycles.map((c, i) =>
+        `<div>Ciclo ${i+1} — ${c.weeks} semanas · concluído em ${c.date}</div>`
+      ).join('');
+  document.getElementById('cycleHistory').innerHTML = histHtml;
+  document.getElementById('celebrationOverlay').classList.add('open');
+}
+
+function closeCelebration() {
+  document.getElementById('celebrationOverlay').classList.remove('open');
+}
+
+function startNewCycle() {
+  // Salva histórico do ciclo atual
+  if (!state.cycles) state.cycles = [];
+  state.cycles.push({
+    weeks: (state.weeksCompleted || []).length,
+    date: new Date().toLocaleDateString('pt-BR')
+  });
+  // Reseta para novo ciclo mantendo histórico
+  state.day = 0;
+  state.sets = {};
+  state.weeksCompleted = [];
+  state.daysLogged = {};
+  state.startDate = null;
+  state.celebrationShown = false;
+  save();
+  closeCelebration();
+  renderProgress();
+  renderWeekTracker();
+  renderWeek();
 }
 
 // ─── WEEK TRACKER ───────────────────────────────────────────────────
