@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treino 100 Dias">
+<meta name="mobile-web-app-capable" content="yes">
+<title>🎾 Treino 100 Dias</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #080810; --surface: #10101c; --card: #16162a; --card2: #1e1e30;
+  --border: #2a2a42; --accent: #f0ff50; --accent2: #40ffcc; --accent3: #ff5566;
+  --text: #e2e2f0; --muted: #6060a0; --radius: 14px;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 0 0 calc(80px + env(safe-area-inset-bottom)); overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+
+/* HEADER */
+.header { padding: 28px 20px 16px; text-align: center; border-bottom: 1px solid var(--border); }
+.tag { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); border: 1px solid rgba(240,255,80,0.4); padding: 3px 12px; border-radius: 100px; margin-bottom: 10px; }
+h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(44px, 10vw, 72px); letter-spacing: 2px; line-height: 0.95; }
+h1 em { color: var(--accent); font-style: normal; display: block; }
+.goals-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+.gpill { font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; padding: 4px 12px; border-radius: 100px; background: var(--card); border: 1px solid var(--border); color: var(--muted); }
+.gpill.a { border-color: var(--accent2); color: var(--accent2); }
+.gpill.b { border-color: var(--accent); color: var(--accent); }
+
+/* SECTIONS */
+.section { margin: 16px 16px 0; }
+
+/* DAY COUNTER */
+.prog-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+.prog-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.prog-label { font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 1px; }
+.prog-count { font-size: 12px; color: var(--muted); }
+.bar-bg { background: var(--border); border-radius: 100px; height: 6px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width 0.8s ease; }
+.prog-controls { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 12px; }
+.prog-controls button { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 7px 18px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; }
+.prog-controls .plus-btn { background: var(--accent); color: #000; border: none; font-weight: 700; }
+.day-num { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--accent); min-width: 44px; text-align: center; }
+
+/* WEEK TRACKER */
+.week-tracker { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; }
+.wt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.wt-title { font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 1px; }
+.wt-count { font-size: 12px; color: var(--muted); }
+.wt-grid { display: flex; flex-direction: column; gap: 6px; }
+.wt-row { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: border-color 0.2s; }
+.wt-row:hover { border-color: rgba(64,255,204,0.4); }
+.wt-row.done { border-color: var(--accent2); background: rgba(64,255,204,0.05); }
+.wt-num { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--muted); width: 28px; flex-shrink: 0; }
+.wt-row.done .wt-num { color: var(--accent2); }
+.wt-dates { flex: 1; }
+.wt-date-range { font-size: 12px; color: var(--muted); }
+.wt-row.done .wt-date-range { color: var(--text); }
+.wt-status { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+.wt-status.done-tag { color: var(--accent2); }
+.wt-status.pend-tag { color: var(--muted); }
+.wt-status.curr-tag { color: var(--accent); }
+.wt-check { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; color: transparent; flex-shrink: 0; }
+.wt-row.done .wt-check { background: var(--accent2); border-color: var(--accent2); color: #000; }
+
+/* RESET BTN */
+.reset-week-btn { width: 100%; margin-top: 10px; background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 8px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 12px; letter-spacing: 0.5px; transition: all 0.2s; }
+.reset-week-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+
+/* WEEK GRID */
+.week { display: flex; flex-direction: column; gap: 10px; }
+.day-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: border-color 0.2s, transform 0.15s; }
+.day-card:active { transform: scale(0.99); }
+.day-card:hover { border-color: rgba(240,255,80,0.4); }
+.day-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; }
+.day-left { display: flex; align-items: center; gap: 12px; }
+.day-icon { font-size: 22px; }
+.day-name { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; }
+.day-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.day-badge { font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 3px 10px; border-radius: 100px; }
+.b-peito { background: rgba(255,85,102,0.15); color: var(--accent3); }
+.b-ombro { background: rgba(64,255,204,0.12); color: var(--accent2); }
+.b-bicep { background: rgba(240,255,80,0.12); color: var(--accent); }
+.b-rest  { background: rgba(96,96,160,0.15); color: var(--muted); }
+.day-muscles-preview { padding: 0 18px 14px; display: flex; gap: 6px; flex-wrap: wrap; }
+.muscle-chip { font-size: 10px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border-radius: 100px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+.muscle-chip.star { border-color: rgba(240,255,80,0.5); color: var(--accent); }
+.day-done-bar { height: 3px; background: var(--border); }
+.day-done-fill { height: 100%; background: var(--accent2); transition: width 0.5s; }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(8,8,16,0.92); backdrop-filter: blur(8px); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: 20px 20px 0 0; width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; padding: 0 0 40px; animation: slideUp 0.3s ease; }
+@keyframes slideUp { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 100px; margin: 14px auto 0; }
+.modal-header { padding: 16px 20px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--surface); z-index: 2; }
+.modal-title { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1px; }
+.close-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); border-radius: 50%; width: 34px; height: 34px; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+
+/* MUSCLE SECTION */
+.muscle-section { padding: 18px 20px 0; }
+.muscle-section-title { display: flex; align-items: center; gap: 8px; font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; color: var(--muted); margin-bottom: 12px; }
+
+/* EXERCISE CARD */
+.ex-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+.ex-top { display: flex; }
+.ex-img { width: 96px; height: 96px; flex-shrink: 0; background: var(--card2); overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; }
+.ex-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ex-img-fb { font-size: 38px; position: absolute; }
+.ex-info { flex: 1; padding: 10px 12px; }
+.ex-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.ex-desc { font-size: 11px; color: var(--muted); line-height: 1.55; }
+.ex-tennis { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin-top: 4px; }
+.ex-sets { border-top: 1px solid var(--border); padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+.sets-label { font-size: 11px; color: var(--muted); flex: 1; }
+.set-dots { display: flex; gap: 6px; }
+.set-dot { width: 26px; height: 26px; border-radius: 50%; background: var(--card2); border: 1.5px solid var(--border); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; }
+.set-dot.done { background: var(--accent2); border-color: var(--accent2); }
+.set-dot.done::after { content: '✓'; font-weight: 700; font-size: 11px; color: #000; }
+.sets-reset { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 4px; }
+.ex-done-badge { font-size: 9px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--accent2); }
+
+.modal-footer { margin: 20px 20px 0; padding-top: 16px; border-top: 1px solid var(--border); }
+.finish-btn { background: var(--accent); color: #000; border: none; border-radius: 10px; padding: 14px 32px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; width: 100%; }
+
+.rest-modal-body { padding: 40px 20px; text-align: center; }
+.rest-emoji { font-size: 64px; margin-bottom: 16px; }
+.rest-title { font-family: 'Bebas Neue', sans-serif; font-size: 32px; margin-bottom: 8px; }
+.rest-sub { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+/* CONFIRM MODAL */
+.confirm-overlay { position: fixed; inset: 0; background: rgba(8,8,16,0.85); backdrop-filter: blur(6px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+.confirm-overlay.open { display: flex; }
+.confirm-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px 24px; max-width: 340px; width: 100%; text-align: center; animation: slideUp 0.25s ease; }
+.confirm-icon { font-size: 40px; margin-bottom: 12px; }
+.confirm-title { font-family: 'Bebas Neue', sans-serif; font-size: 24px; margin-bottom: 8px; }
+.confirm-sub { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+.confirm-btns { display: flex; gap: 10px; }
+.confirm-btns button { flex: 1; border-radius: 10px; padding: 12px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; border: none; }
+.backup-row { display:flex; gap:8px; justify-content:center; margin-top:14px; }
+.backup-btn { flex:1; max-width:160px; border-radius:8px; padding:8px 12px; cursor:pointer; font-family:'DM Sans',sans-serif; font-size:11px; font-weight:700; letter-spacing:0.5px; border:none; transition:opacity 0.2s; }
+.export-btn { background:var(--accent); color:#000; }
+.import-btn { background:var(--card); color:var(--muted); border:1px solid var(--border); }
+.confirm-ok { background: var(--accent3); color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="tag">🎾 100 Dias · Regonato</div>
+  <h1>PLANO<em>SEMANAL</em></h1>
+  <div class="goals-row">
+    <span class="gpill a">🦵 Perna ★</span>
+    <span class="gpill a">🏋️ Ombro ★</span>
+    <span class="gpill b">💪 Definição</span>
+    <span class="gpill">🎾 Tennis</span>
+  </div>
+  <div class="backup-row">
+    <button class="backup-btn export-btn" onclick="exportProgress()">💾 Exportar progresso</button>
+    <button class="backup-btn import-btn" onclick="openImport()">📥 Importar</button>
+  </div>
+</div>
+
+<!-- IMPORT MODAL -->
+<div class="confirm-overlay" id="importOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">📥</div>
+    <div class="confirm-title">Importar Progresso</div>
+    <div class="confirm-sub">Cole o código que você exportou antes:</div>
+    <textarea id="importTxt" style="width:100%;height:80px;margin:10px 0;background:#0a0a10;color:#e2e2f0;border:1px solid #2a2a42;border-radius:8px;padding:8px;font-size:12px;font-family:monospace;resize:none"></textarea>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="closeImport()">Cancelar</button>
+      <button class="confirm-ok" style="background:var(--accent2);color:#000" onclick="doImport()">Restaurar ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="confirm-overlay" id="exportOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">💾</div>
+    <div class="confirm-title">Seu Progresso</div>
+    <div class="confirm-sub">Copie este código e guarde (notes, whatsapp pra si mesmo, etc). Use "Importar" para restaurar depois:</div>
+    <textarea id="exportTxt" readonly style="width:100%;height:80px;margin:10px 0;background:#0a0a10;color:#40ffcc;border:1px solid #2a2a42;border-radius:8px;padding:8px;font-size:11px;font-family:monospace;resize:none"></textarea>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="closeExport()">Fechar</button>
+      <button class="confirm-ok" onclick="selectExportText()">Selecionar tudo</button>
+    </div>
+  </div>
+</div>
+
+<!-- DAY COUNTER -->
+<div class="section">
+  <div class="prog-wrap">
+    <div class="prog-top">
+      <div class="prog-label">🔥 Progresso — 100 Dias</div>
+      <div class="prog-count" id="pCount">Dia 0 / 100</div>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" id="pBar" style="width:0%"></div></div>
+    <div class="prog-controls">
+      <button onclick="chDay(-1)" title="Corrigir">−</button>
+      <span class="day-num" id="dayNum">0</span>
+      <button class="plus-btn" onclick="chDay(1)" title="Adicionar manualmente">+ Manual</button>
+    </div>
+    <div style="text-align:center;font-size:10px;color:var(--muted);margin-top:8px">Contador sobe automaticamente ao concluir cada treino</div>
+  </div>
+</div>
+
+<!-- WEEK DAYS -->
+<div class="section">
+  <div class="week" id="weekGrid"></div>
+</div>
+
+<!-- WEEK TRACKER -->
+<div class="section">
+  <div class="week-tracker">
+    <div class="wt-header">
+      <div class="wt-title">📅 Semanas Completas</div>
+      <div class="wt-count" id="wtCount">0 / 14 semanas</div>
+    </div>
+    <div class="wt-grid" id="wtGrid"></div>
+    <button class="reset-week-btn" onclick="confirmReset()">↺ Zerar semana atual (limpa exercícios)</button>
+  </div>
+</div>
+
+<!-- EXERCISE MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">—</div>
+      <button class="close-btn" onclick="closeModalBtn()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon">⚠️</div>
+    <div class="confirm-title">Zerar Semana?</div>
+    <div class="confirm-sub">Isso vai limpar todas as marcações de séries da semana atual e registrar como semana concluída.</div>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="closeConfirm()">Cancelar</button>
+      <button class="confirm-ok" onclick="doReset()">Zerar ✓</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// SVG animados inline — sem dependência de URL externa, funciona em qualquer celular
+const SVGS = {
+  // ── PEITO ──
+  supino: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- banco -->
+    <rect x="10" y="60" width="76" height="8" rx="3" fill="#2a2a4a"/>
+    <!-- corpo deitado -->
+    <rect x="15" y="50" width="50" height="10" rx="4" fill="#40ffcc" opacity="0.9"/>
+    <!-- cabeça -->
+    <circle cx="72" cy="54" r="7" fill="#f0c070"/>
+    <!-- barra -->
+    <rect x="20" y="35" width="56" height="5" rx="2" fill="#888" >
+      <animate attributeName="y" values="35;42;35" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <!-- pesos -->
+    <rect x="16" y="31" width="8" height="13" rx="2" fill="#555">
+      <animate attributeName="y" values="31;38;31" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="72" y="31" width="8" height="13" rx="2" fill="#555">
+      <animate attributeName="y" values="31;38;31" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <!-- braços -->
+    <line x1="30" y1="52" x2="26" y2="37" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="37;44;37" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="60" y1="52" x2="64" y2="37" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="37;44;37" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="88" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">SUPINO RETO</text>
+  </svg>`,
+
+  supino_inc: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- banco inclinado -->
+    <rect x="10" y="55" width="60" height="8" rx="3" fill="#2a2a4a" transform="rotate(-25,40,59)"/>
+    <!-- corpo -->
+    <rect x="18" y="38" width="45" height="10" rx="4" fill="#40ffcc" transform="rotate(-25,40,43)"/>
+    <!-- cabeça -->
+    <circle cx="68" cy="44" r="7" fill="#f0c070"/>
+    <!-- halteres -->
+    <rect x="22" y="22" width="14" height="5" rx="2" fill="#888">
+      <animate attributeName="y" values="22;30;22" dur="1.8s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="52" y="22" width="14" height="5" rx="2" fill="#888">
+      <animate attributeName="y" values="22;30;22" dur="1.8s" repeatCount="indefinite"/>
+    </rect>
+    <text x="48" y="88" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">SUPINO INCLINADO</text>
+  </svg>`,
+
+  crucifixo: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- polias -->
+    <circle cx="12" cy="20" r="5" fill="#555"/>
+    <circle cx="84" cy="20" r="5" fill="#555"/>
+    <!-- cabos -->
+    <line x1="12" y1="25" x2="38" y2="52" stroke="#888" stroke-width="2">
+      <animate attributeName="x2" values="38;30;38" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="52;58;52" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="84" y1="25" x2="58" y2="52" stroke="#888" stroke-width="2">
+      <animate attributeName="x2" values="58;66;58" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="52;58;52" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <!-- pessoa em pé -->
+    <circle cx="48" cy="30" r="7" fill="#f0c070"/>
+    <rect x="44" y="37" width="8" height="22" rx="3" fill="#40ffcc"/>
+    <!-- braços -->
+    <line x1="44" y1="45" x2="30" y2="52" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="x2" values="30;38;30" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="52" y1="45" x2="66" y2="52" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="x2" values="66;58;66" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <!-- pernas -->
+    <line x1="46" y1="59" x2="40" y2="75" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <line x1="50" y1="59" x2="56" y2="75" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <text x="48" y="88" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">CRUCIFIXO</text>
+  </svg>`,
+
+  // ── PERNA ──
+  agacha: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- barra nos ombros -->
+    <rect x="18" y="28" width="60" height="5" rx="2" fill="#888"/>
+    <rect x="12" y="24" width="10" height="13" rx="2" fill="#555"/>
+    <rect x="74" y="24" width="10" height="13" rx="2" fill="#555"/>
+    <!-- pessoa agachando -->
+    <circle cx="48" cy="20" r="7" fill="#f0c070"/>
+    <!-- tronco animado -->
+    <g>
+      <rect x="44" y="27" width="8" height="18" rx="3" fill="#f0ff50">
+        <animateTransform attributeName="transform" type="rotate" values="0 48 35;15 48 35;0 48 35" dur="2s" repeatCount="indefinite"/>
+      </rect>
+      <!-- pernas -->
+      <line x1="48" y1="45" x2="36" y2="68" stroke="#f0c070" stroke-width="5" stroke-linecap="round">
+        <animate attributeName="x2" values="36;42;36" dur="2s" repeatCount="indefinite"/>
+        <animate attributeName="y2" values="68;58;68" dur="2s" repeatCount="indefinite"/>
+      </line>
+      <line x1="48" y1="45" x2="60" y2="68" stroke="#f0c070" stroke-width="5" stroke-linecap="round">
+        <animate attributeName="x2" values="60;54;60" dur="2s" repeatCount="indefinite"/>
+        <animate attributeName="y2" values="68;58;68" dur="2s" repeatCount="indefinite"/>
+      </line>
+    </g>
+    <text x="48" y="88" text-anchor="middle" fill="#f0ff50" font-size="8" font-family="sans-serif">AGACHAMENTO</text>
+  </svg>`,
+
+  legpress: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- máquina -->
+    <rect x="8" y="50" width="80" height="12" rx="3" fill="#2a2a4a"/>
+    <rect x="60" y="20" width="12" height="40" rx="3" fill="#333"/>
+    <!-- plataforma -->
+    <rect x="55" y="35" width="22" height="6" rx="2" fill="#555">
+      <animate attributeName="x" values="55;45;55" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <!-- pessoa reclinada -->
+    <rect x="10" y="42" width="50" height="9" rx="4" fill="#40ffcc"/>
+    <circle cx="8" cy="46" r="7" fill="#f0c070"/>
+    <!-- pernas -->
+    <line x1="55" y1="46" x2="68" y2="36" stroke="#f0c070" stroke-width="5" stroke-linecap="round">
+      <animate attributeName="x2" values="68;58;68" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="36;42;36" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="57" y1="48" x2="70" y2="40" stroke="#f0c070" stroke-width="5" stroke-linecap="round">
+      <animate attributeName="x2" values="70;60;70" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="40;46;40" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="88" text-anchor="middle" fill="#f0ff50" font-size="8" font-family="sans-serif">LEG PRESS</text>
+  </svg>`,
+
+  afundo: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- chão -->
+    <line x1="5" y1="78" x2="91" y2="78" stroke="#2a2a4a" stroke-width="3"/>
+    <!-- pessoa em afundo -->
+    <circle cx="48" cy="18" r="7" fill="#f0c070"/>
+    <rect x="44" y="25" width="8" height="20" rx="3" fill="#f0ff50"/>
+    <!-- perna da frente -->
+    <line x1="46" y1="45" x2="35" y2="65" stroke="#f0c070" stroke-width="5" stroke-linecap="round">
+      <animate attributeName="x2" values="35;30;35" dur="1.8s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="65;72;65" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <line x1="35" y1="65" x2="28" y2="78" stroke="#f0c070" stroke-width="5" stroke-linecap="round">
+      <animate attributeName="x1" values="35;30;35" dur="1.8s" repeatCount="indefinite"/>
+      <animate attributeName="y1" values="65;72;65" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <!-- perna de trás -->
+    <line x1="50" y1="45" x2="62" y2="62" stroke="#f0c070" stroke-width="5" stroke-linecap="round"/>
+    <line x1="62" y1="62" x2="62" y2="78" stroke="#f0c070" stroke-width="5" stroke-linecap="round"/>
+    <text x="48" y="92" text-anchor="middle" fill="#f0ff50" font-size="8" font-family="sans-serif">AFUNDO</text>
+  </svg>`,
+
+  // ── OMBRO ──
+  develop: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- banco -->
+    <rect x="30" y="60" width="36" height="8" rx="3" fill="#2a2a4a"/>
+    <rect x="36" y="68" width="6" height="12" rx="2" fill="#333"/>
+    <rect x="54" y="68" width="6" height="12" rx="2" fill="#333"/>
+    <!-- pessoa sentada -->
+    <circle cx="48" cy="30" r="7" fill="#f0c070"/>
+    <rect x="44" y="37" width="8" height="24" rx="3" fill="#40ffcc"/>
+    <!-- halteres -->
+    <rect x="18" y="30" width="16" height="5" rx="2" fill="#888">
+      <animate attributeName="y" values="30;20;30" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="62" y="30" width="16" height="5" rx="2" fill="#888">
+      <animate attributeName="y" values="30;20;30" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <!-- braços -->
+    <line x1="44" y1="44" x2="26" y2="32" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="32;22;32" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="52" y1="44" x2="70" y2="32" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="32;22;32" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="88" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">DESENVOLVIMENTO</text>
+  </svg>`,
+
+  elevlat: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- pessoa -->
+    <circle cx="48" cy="22" r="7" fill="#f0c070"/>
+    <rect x="44" y="29" width="8" height="24" rx="3" fill="#40ffcc"/>
+    <line x1="46" y1="70" x2="40" y2="82" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <line x1="50" y1="70" x2="56" y2="82" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <!-- braços elevando -->
+    <line x1="44" y1="38" x2="20" y2="44" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="44;30;44" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <line x1="52" y1="38" x2="76" y2="44" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="44;30;44" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <!-- halteres -->
+    <circle cx="18" cy="44" r="5" fill="#888">
+      <animate attributeName="cy" values="44;30;44" dur="1.8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="78" cy="44" r="5" fill="#888">
+      <animate attributeName="cy" values="44;30;44" dur="1.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="48" y="94" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">ELEVAÇÃO LATERAL</text>
+  </svg>`,
+
+  facepull: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- polia -->
+    <circle cx="82" cy="30" r="6" fill="#555"/>
+    <rect x="78" y="10" width="8" height="24" rx="2" fill="#333"/>
+    <!-- corda -->
+    <line x1="82" y1="36" x2="60" y2="46" stroke="#888" stroke-width="3">
+      <animate attributeName="x2" values="60;50;60" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="82" y1="36" x2="60" y2="52" stroke="#888" stroke-width="3">
+      <animate attributeName="x2" values="60;50;60" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <!-- pessoa -->
+    <circle cx="38" cy="28" r="7" fill="#f0c070"/>
+    <rect x="34" y="35" width="8" height="24" rx="3" fill="#40ffcc"/>
+    <line x1="34" y1="72" x2="28" y2="84" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <line x1="42" y1="72" x2="48" y2="84" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <!-- braços puxando -->
+    <line x1="38" y1="42" x2="60" y2="48" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="x2" values="60;50;60" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="94" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">FACE PULL</text>
+  </svg>`,
+
+  // ── COSTA ──
+  puxada: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- barra superior -->
+    <rect x="15" y="12" width="66" height="6" rx="3" fill="#888"/>
+    <!-- cabos -->
+    <line x1="48" y1="18" x2="48" y2="38" stroke="#555" stroke-width="2"/>
+    <!-- banco -->
+    <rect x="28" y="68" width="40" height="8" rx="3" fill="#2a2a4a"/>
+    <!-- pessoa sentada -->
+    <rect x="38" y="48" width="8" height="22" rx="3" fill="#40ffcc"/>
+    <circle cx="42" cy="40" r="7" fill="#f0c070">
+      <animate attributeName="cy" values="40;48;40" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <!-- braços -->
+    <line x1="38" y1="52" x2="25" y2="20" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="20;30;20" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="46" y1="52" x2="59" y2="20" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="20;30;20" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="90" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">PUXADA FRONTAL</text>
+  </svg>`,
+
+  remada: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- barra -->
+    <rect x="65" y="44" width="22" height="5" rx="2" fill="#888">
+      <animate attributeName="x" values="65;55;65" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="84" y="40" width="8" height="13" rx="2" fill="#555">
+      <animate attributeName="x" values="84;74;84" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <!-- pessoa inclinada -->
+    <circle cx="30" cy="24" r="7" fill="#f0c070"/>
+    <rect x="26" y="30" width="8" height="22" rx="3" fill="#40ffcc" transform="rotate(30 30 41)"/>
+    <!-- braços puxando -->
+    <line x1="36" y1="38" x2="65" y2="46" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="x2" values="65;55;65" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <!-- pernas -->
+    <line x1="28" y1="50" x2="15" y2="70" stroke="#f0c070" stroke-width="5" stroke-linecap="round"/>
+    <line x1="34" y1="50" x2="44" y2="70" stroke="#f0c070" stroke-width="5" stroke-linecap="round"/>
+    <text x="48" y="88" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">REMADA CURVADA</text>
+  </svg>`,
+
+  levterra: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <line x1="5" y1="78" x2="91" y2="78" stroke="#2a2a4a" stroke-width="3"/>
+    <!-- barra no chão -->
+    <rect x="20" y="64" width="56" height="5" rx="2" fill="#888">
+      <animate attributeName="y" values="64;40;64" dur="2.5s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="18" cy="66" r="9" fill="#555">
+      <animate attributeName="cy" values="66;42;66" dur="2.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="78" cy="66" r="9" fill="#555">
+      <animate attributeName="cy" values="66;42;66" dur="2.5s" repeatCount="indefinite"/>
+    </circle>
+    <!-- pessoa levantando -->
+    <circle cx="48" cy="20" r="7" fill="#f0c070">
+      <animate attributeName="cy" values="20;36;20" dur="2.5s" repeatCount="indefinite"/>
+    </circle>
+    <rect x="44" y="27" width="8" height="22" rx="3" fill="#f0ff50">
+      <animate attributeName="y" values="27;43;27" dur="2.5s" repeatCount="indefinite"/>
+    </rect>
+    <text x="48" y="94" text-anchor="middle" fill="#f0ff50" font-size="8" font-family="sans-serif">LEVANTAMENTO TERRA</text>
+  </svg>`,
+
+  // ── BÍCEPS ──
+  rosca_dir: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <circle cx="48" cy="18" r="7" fill="#f0c070"/>
+    <rect x="44" y="25" width="8" height="24" rx="3" fill="#40ffcc"/>
+    <line x1="44" y1="62" x2="38" y2="76" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <line x1="52" y1="62" x2="58" y2="76" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <!-- barra -->
+    <rect x="26" y="56" width="44" height="5" rx="2" fill="#888">
+      <animate attributeName="y" values="56;38;56" dur="1.8s" repeatCount="indefinite"/>
+    </rect>
+    <!-- braços dobrando -->
+    <line x1="44" y1="40" x2="30" y2="56" stroke="#f0c070" stroke-width="5" stroke-linecap="round">
+      <animate attributeName="y2" values="56;40;56" dur="1.8s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="30;36;30" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <line x1="52" y1="40" x2="66" y2="56" stroke="#f0c070" stroke-width="5" stroke-linecap="round">
+      <animate attributeName="y2" values="56;40;56" dur="1.8s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="66;60;66" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="90" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">ROSCA DIRETA</text>
+  </svg>`,
+
+  rosca_alt: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <circle cx="48" cy="18" r="7" fill="#f0c070"/>
+    <rect x="44" y="25" width="8" height="26" rx="3" fill="#40ffcc"/>
+    <line x1="44" y1="64" x2="38" y2="78" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <line x1="52" y1="64" x2="58" y2="78" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <!-- halter esquerdo sobe, direito desce (alternado) -->
+    <rect x="20" y="42" width="14" height="5" rx="2" fill="#888">
+      <animate attributeName="y" values="42;30;42" dur="1.6s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="62" y="42" width="14" height="5" rx="2" fill="#888">
+      <animate attributeName="y" values="42;54;42" dur="1.6s" repeatCount="indefinite"/>
+    </rect>
+    <line x1="44" y1="40" x2="27" y2="44" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="44;32;44" dur="1.6s" repeatCount="indefinite"/>
+    </line>
+    <line x1="52" y1="40" x2="69" y2="44" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="44;56;44" dur="1.6s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="92" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">ROSCA ALTERNADA</text>
+  </svg>`,
+
+  martelo: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <circle cx="48" cy="18" r="7" fill="#f0c070"/>
+    <rect x="44" y="25" width="8" height="26" rx="3" fill="#40ffcc"/>
+    <line x1="44" y1="64" x2="38" y2="78" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <line x1="52" y1="64" x2="58" y2="78" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <!-- halter vertical (pegada neutra) -->
+    <rect x="24" y="42" width="5" height="16" rx="2" fill="#888">
+      <animate attributeName="y" values="42;28;42" dur="1.8s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="67" y="42" width="5" height="16" rx="2" fill="#888">
+      <animate attributeName="y" values="42;28;42" dur="1.8s" repeatCount="indefinite"/>
+    </rect>
+    <line x1="44" y1="40" x2="27" y2="50" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="50;36;50" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <line x1="52" y1="40" x2="69" y2="50" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="50;36;50" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="92" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">ROSCA MARTELO</text>
+  </svg>`,
+
+  // ── PERNA 2 ──
+  extensora: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- máquina -->
+    <rect x="10" y="35" width="40" height="40" rx="4" fill="#1e1e30"/>
+    <rect x="48" y="42" width="6" height="28" rx="3" fill="#333"/>
+    <!-- banco -->
+    <rect x="8" y="34" width="44" height="8" rx="3" fill="#2a2a4a"/>
+    <!-- pessoa sentada -->
+    <rect x="15" y="26" width="30" height="10" rx="4" fill="#40ffcc"/>
+    <circle cx="10" cy="30" r="7" fill="#f0c070"/>
+    <!-- pernas -->
+    <line x1="42" y1="34" x2="52" y2="52" stroke="#f0c070" stroke-width="6" stroke-linecap="round">
+      <animate attributeName="x2" values="52;70;52" dur="1.8s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="52;44;52" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <!-- peso -->
+    <rect x="64" y="55" width="18" height="8" rx="2" fill="#555">
+      <animate attributeName="x" values="64;72;64" dur="1.8s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="55;46;55" dur="1.8s" repeatCount="indefinite"/>
+    </rect>
+    <text x="48" y="88" text-anchor="middle" fill="#f0ff50" font-size="8" font-family="sans-serif">CADEIRA EXTENSORA</text>
+  </svg>`,
+
+  flexora: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- máquina -->
+    <rect x="10" y="30" width="76" height="16" rx="4" fill="#1e1e30"/>
+    <!-- pessoa deitada de bruços -->
+    <rect x="15" y="22" width="55" height="10" rx="4" fill="#40ffcc"/>
+    <circle cx="75" cy="26" r="7" fill="#f0c070"/>
+    <!-- pernas dobrando -->
+    <line x1="20" y1="30" x2="20" y2="50" stroke="#f0c070" stroke-width="6" stroke-linecap="round"/>
+    <line x1="20" y1="50" x2="26" y2="66" stroke="#f0c070" stroke-width="6" stroke-linecap="round">
+      <animate attributeName="x2" values="26;14;26" dur="1.8s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="66;50;66" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <!-- peso -->
+    <circle cx="22" cy="68" r="7" fill="#555">
+      <animate attributeName="cx" values="22;14;22" dur="1.8s" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="68;52;68" dur="1.8s" repeatCount="indefinite"/>
+    </circle>
+    <text x="48" y="88" text-anchor="middle" fill="#f0ff50" font-size="8" font-family="sans-serif">MESA FLEXORA</text>
+  </svg>`,
+
+  pantur: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <line x1="5" y1="80" x2="91" y2="80" stroke="#2a2a4a" stroke-width="3"/>
+    <!-- degrau -->
+    <rect x="28" y="70" width="40" height="10" rx="2" fill="#333"/>
+    <!-- pessoa -->
+    <circle cx="48" cy="20" r="7" fill="#f0c070"/>
+    <rect x="44" y="27" width="8" height="28" rx="3" fill="#40ffcc"/>
+    <!-- pernas -->
+    <line x1="46" y1="55" x2="40" y2="70" stroke="#f0c070" stroke-width="5" stroke-linecap="round"/>
+    <line x1="50" y1="55" x2="56" y2="70" stroke="#f0c070" stroke-width="5" stroke-linecap="round"/>
+    <!-- calcanhares subindo -->
+    <line x1="38" y1="78" x2="38" y2="72" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="72;65;72" dur="1.5s" repeatCount="indefinite"/>
+      <animate attributeName="y1" values="78;72;78" dur="1.5s" repeatCount="indefinite"/>
+    </line>
+    <line x1="56" y1="78" x2="56" y2="72" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="72;65;72" dur="1.5s" repeatCount="indefinite"/>
+      <animate attributeName="y1" values="78;72;78" dur="1.5s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="94" text-anchor="middle" fill="#f0ff50" font-size="8" font-family="sans-serif">PANTURRILHA</text>
+  </svg>`,
+
+  // ── QUINTA ──
+  crucifixo2: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <rect x="30" y="58" width="36" height="8" rx="3" fill="#2a2a4a"/>
+    <circle cx="48" cy="28" r="7" fill="#f0c070"/>
+    <rect x="44" y="35" width="8" height="25" rx="3" fill="#40ffcc"/>
+    <!-- halteres abrindo/fechando -->
+    <rect x="16" y="38" width="14" height="5" rx="2" fill="#888">
+      <animate attributeName="x" values="16;26;16" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="38;46;38" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="66" y="38" width="14" height="5" rx="2" fill="#888">
+      <animate attributeName="x" values="66;56;66" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="38;46;38" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <line x1="44" y1="46" x2="23" y2="40" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="x2" values="23;33;23" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="40;48;40" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="52" y1="46" x2="73" y2="40" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="x2" values="73;63;73" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="40;48;40" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="88" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">CRUCIFIXO HALTERES</text>
+  </svg>`,
+
+  puxadaneut: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <rect x="20" y="10" width="56" height="6" rx="3" fill="#888"/>
+    <rect x="42" y="16" width="5" height="4" rx="1" fill="#888"/>
+    <rect x="49" y="16" width="5" height="4" rx="1" fill="#888"/>
+    <rect x="28" y="66" width="40" height="8" rx="3" fill="#2a2a4a"/>
+    <rect x="40" y="46" width="8" height="22" rx="3" fill="#40ffcc"/>
+    <circle cx="44" cy="38" r="7" fill="#f0c070">
+      <animate attributeName="cy" values="38;46;38" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <line x1="40" y1="50" x2="44" y2="20" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="20;28;20" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="48" y1="50" x2="52" y2="20" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="20;28;20" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="90" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">PUXADA NEUTRA</text>
+  </svg>`,
+
+  remunilat: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- banco -->
+    <rect x="10" y="45" width="45" height="8" rx="3" fill="#2a2a4a"/>
+    <rect x="12" y="53" width="8" height="20" rx="2" fill="#333"/>
+    <!-- pessoa apoiada -->
+    <circle cx="20" cy="30" r="7" fill="#f0c070"/>
+    <rect x="16" y="36" width="8" height="12" rx="3" fill="#40ffcc" transform="rotate(10 20 42)"/>
+    <!-- braço puxando -->
+    <line x1="28" y1="42" x2="68" y2="52" stroke="#f0c070" stroke-width="5" stroke-linecap="round">
+      <animate attributeName="x2" values="68;50;68" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="52;44;52" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <!-- halter -->
+    <rect x="65" y="48" width="16" height="5" rx="2" fill="#888">
+      <animate attributeName="x" values="65;47;65" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="48;40;48" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <text x="48" y="88" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">REMADA UNILATERAL</text>
+  </svg>`,
+
+  pullover: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <rect x="10" y="55" width="76" height="8" rx="3" fill="#2a2a4a"/>
+    <!-- pessoa transversal no banco -->
+    <rect x="24" y="46" width="48" height="10" rx="4" fill="#40ffcc"/>
+    <circle cx="66" cy="50" r="7" fill="#f0c070"/>
+    <!-- halter acima -->
+    <rect x="38" y="18" width="20" height="6" rx="3" fill="#888">
+      <animate attributeName="y" values="18;30;18" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <!-- braços -->
+    <line x1="40" y1="48" x2="44" y2="22" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="22;34;22" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="56" y1="48" x2="52" y2="22" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="22;34;22" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="80" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">PULL-OVER</text>
+  </svg>`,
+
+  // ── SEXTA ──
+  arnold: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <rect x="30" y="60" width="36" height="8" rx="3" fill="#2a2a4a"/>
+    <circle cx="48" cy="28" r="7" fill="#f0c070"/>
+    <rect x="44" y="35" width="8" height="26" rx="3" fill="#40ffcc"/>
+    <!-- halteres com rotação -->
+    <rect x="20" y="36" width="14" height="5" rx="2" fill="#888">
+      <animate attributeName="y" values="36;18;36" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="x" values="20;24;20" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="62" y="36" width="14" height="5" rx="2" fill="#888">
+      <animate attributeName="y" values="36;18;36" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="x" values="62;58;62" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <line x1="44" y1="42" x2="27" y2="38" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="38;20;38" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="27;31;27" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="52" y1="42" x2="69" y2="38" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="38;20;38" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="69;65;69" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="88" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">ARNOLD PRESS</text>
+  </svg>`,
+
+  elevlat2: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- polia -->
+    <circle cx="12" cy="72" r="5" fill="#555"/>
+    <rect x="8" y="50" width="8" height="26" rx="2" fill="#333"/>
+    <line x1="12" y1="67" x2="36" y2="50" stroke="#888" stroke-width="2">
+      <animate attributeName="x2" values="36;44;36" dur="1.8s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="50;38;50" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <circle cx="48" cy="22" r="7" fill="#f0c070"/>
+    <rect x="44" y="29" width="8" height="24" rx="3" fill="#40ffcc"/>
+    <line x1="44" y1="62" x2="38" y2="76" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <line x1="52" y1="62" x2="58" y2="76" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <line x1="44" y1="40" x2="36" y2="50" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="x2" values="36;44;36" dur="1.8s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="50;38;50" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="94" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">ELEVAÇÃO CABO</text>
+  </svg>`,
+
+  facepull2: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <circle cx="82" cy="30" r="6" fill="#555"/>
+    <rect x="78" y="10" width="8" height="24" rx="2" fill="#333"/>
+    <line x1="82" y1="36" x2="60" y2="46" stroke="#888" stroke-width="3">
+      <animate attributeName="x2" values="60;50;60" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <circle cx="38" cy="28" r="7" fill="#f0c070"/>
+    <rect x="34" y="35" width="8" height="24" rx="3" fill="#40ffcc"/>
+    <line x1="34" y1="72" x2="28" y2="84" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <line x1="42" y1="72" x2="48" y2="84" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <line x1="38" y1="42" x2="60" y2="48" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="x2" values="60;50;60" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="94" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">FACE PULL CORDA</text>
+  </svg>`,
+
+  // ── TRÍCEPS ──
+  tricorda: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <circle cx="48" cy="10" r="6" fill="#555"/>
+    <rect x="44" y="10" width="8" height="3" rx="1" fill="#333"/>
+    <!-- corda -->
+    <line x1="44" y1="16" x2="38" y2="28" stroke="#888" stroke-width="2"/>
+    <line x1="52" y1="16" x2="58" y2="28" stroke="#888" stroke-width="2"/>
+    <circle cx="48" cy="22" r="7" fill="#f0c070"/>
+    <rect x="44" y="29" width="8" height="24" rx="3" fill="#40ffcc"/>
+    <line x1="44" y1="64" x2="38" y2="78" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <line x1="52" y1="64" x2="58" y2="78" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <!-- braços empurrando para baixo -->
+    <line x1="44" y1="38" x2="38" y2="28" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="28;50;28" dur="1.8s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="38;32;38" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <line x1="52" y1="38" x2="58" y2="28" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="28;50;28" dur="1.8s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="58;64;58" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="94" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">TRÍCEPS CORDA</text>
+  </svg>`,
+
+  tritesta: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <rect x="10" y="58" width="76" height="8" rx="3" fill="#2a2a4a"/>
+    <!-- pessoa deitada -->
+    <rect x="15" y="48" width="50" height="10" rx="4" fill="#40ffcc"/>
+    <circle cx="72" cy="52" r="7" fill="#f0c070"/>
+    <!-- barra EZ -->
+    <rect x="24" y="32" width="44" height="5" rx="2" fill="#888">
+      <animate attributeName="y" values="32;44;32" dur="1.8s" repeatCount="indefinite"/>
+    </rect>
+    <!-- braços dobrando -->
+    <line x1="30" y1="50" x2="32" y2="35" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="35;47;35" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <line x1="52" y1="50" x2="54" y2="35" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y2" values="35;47;35" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="82" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">TRÍCEPS TESTA</text>
+  </svg>`,
+
+  mergulho: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- dois bancos -->
+    <rect x="5" y="55" width="22" height="6" rx="2" fill="#2a2a4a"/>
+    <rect x="69" y="55" width="22" height="6" rx="2" fill="#2a2a4a"/>
+    <rect x="5" y="61" width="6" height="18" rx="2" fill="#333"/>
+    <rect x="21" y="61" width="6" height="18" rx="2" fill="#333"/>
+    <rect x="69" y="61" width="6" height="18" rx="2" fill="#333"/>
+    <rect x="85" y="61" width="6" height="18" rx="2" fill="#333"/>
+    <!-- pessoa -->
+    <circle cx="48" cy="26" r="7" fill="#f0c070">
+      <animate attributeName="cy" values="26;36;26" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <rect x="44" y="33" width="8" height="18" rx="3" fill="#40ffcc">
+      <animate attributeName="y" values="33;43;33" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <!-- braços nos bancos -->
+    <line x1="44" y1="38" x2="22" y2="54" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y1" values="38;48;38" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="52" y1="38" x2="74" y2="54" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y1" values="38;48;38" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <!-- pernas estendidas -->
+    <line x1="46" y1="51" x2="30" y2="62" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y1" values="51;61;51" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="50" y1="51" x2="66" y2="62" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y1" values="51;61;51" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="90" text-anchor="middle" fill="#40ffcc" font-size="8" font-family="sans-serif">MERGULHO BANCO</text>
+  </svg>`,
+
+  // ── SÁBADO ──
+  sumo: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <line x1="5" y1="80" x2="91" y2="80" stroke="#2a2a4a" stroke-width="3"/>
+    <!-- halter no meio -->
+    <rect x="40" y="58" width="16" height="6" rx="2" fill="#888">
+      <animate attributeName="y" values="58;42;58" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <!-- pessoa pés bem abertos -->
+    <circle cx="48" cy="20" r="7" fill="#f0c070">
+      <animate attributeName="cy" values="20;30;20" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <rect x="44" y="27" width="8" height="20" rx="3" fill="#f0ff50">
+      <animate attributeName="y" values="27;37;27" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <!-- pernas abertas -->
+    <line x1="44" y1="47" x2="22" y2="70" stroke="#f0c070" stroke-width="5" stroke-linecap="round">
+      <animate attributeName="y1" values="47;57;47" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="70;72;70" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <line x1="52" y1="47" x2="74" y2="70" stroke="#f0c070" stroke-width="5" stroke-linecap="round">
+      <animate attributeName="y1" values="47;57;47" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="70;72;70" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="94" text-anchor="middle" fill="#f0ff50" font-size="8" font-family="sans-serif">AGACH. SUMÔ</text>
+  </svg>`,
+
+  step: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- degrau/banco -->
+    <rect x="20" y="60" width="56" height="12" rx="4" fill="#2a2a4a"/>
+    <line x1="5" y1="80" x2="91" y2="80" stroke="#2a2a4a" stroke-width="3"/>
+    <!-- pessoa subindo -->
+    <circle cx="48" cy="22" r="7" fill="#f0c070"/>
+    <rect x="44" y="29" width="8" height="20" rx="3" fill="#40ffcc"/>
+    <!-- perna no banco -->
+    <line x1="46" y1="49" x2="40" y2="62" stroke="#f0c070" stroke-width="5" stroke-linecap="round"/>
+    <!-- perna suspensa levantando joelho -->
+    <line x1="50" y1="49" x2="60" y2="62" stroke="#f0c070" stroke-width="5" stroke-linecap="round">
+      <animate attributeName="x2" values="60;52;60" dur="1.5s" repeatCount="indefinite"/>
+      <animate attributeName="y2" values="62;48;62" dur="1.5s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="94" text-anchor="middle" fill="#f0ff50" font-size="8" font-family="sans-serif">STEP-UP</text>
+  </svg>`,
+
+  pantur2: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <rect x="28" y="68" width="40" height="10" rx="2" fill="#2a2a4a"/>
+    <line x1="5" y1="80" x2="91" y2="80" stroke="#2a2a4a" stroke-width="3"/>
+    <!-- halter nos ombros indicando sobrecarga -->
+    <rect x="22" y="30" width="12" height="5" rx="2" fill="#888"/>
+    <rect x="62" y="30" width="12" height="5" rx="2" fill="#888"/>
+    <circle cx="48" cy="20" r="7" fill="#f0c070"/>
+    <rect x="44" y="27" width="8" height="26" rx="3" fill="#40ffcc"/>
+    <line x1="34" y1="30" x2="44" y2="34" stroke="#f0c070" stroke-width="3" stroke-linecap="round"/>
+    <line x1="62" y1="30" x2="52" y2="34" stroke="#f0c070" stroke-width="3" stroke-linecap="round"/>
+    <line x1="46" y1="53" x2="40" y2="68" stroke="#f0c070" stroke-width="5" stroke-linecap="round"/>
+    <line x1="50" y1="53" x2="56" y2="68" stroke="#f0c070" stroke-width="5" stroke-linecap="round"/>
+    <line x1="40" y1="76" x2="40" y2="68" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y1" values="76;68;76" dur="1.4s" repeatCount="indefinite"/>
+    </line>
+    <line x1="56" y1="76" x2="56" y2="68" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="y1" values="76;68;76" dur="1.4s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="94" text-anchor="middle" fill="#f0ff50" font-size="8" font-family="sans-serif">PANTURRILHA</text>
+  </svg>`,
+
+  prancha: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <line x1="5" y1="72" x2="91" y2="72" stroke="#2a2a4a" stroke-width="3"/>
+    <!-- corpo paralelo ao chão -->
+    <rect x="22" y="52" width="52" height="10" rx="4" fill="#f0ff50"/>
+    <circle cx="78" cy="56" r="7" fill="#f0c070"/>
+    <!-- cotovelos -->
+    <rect x="22" y="62" width="8" height="10" rx="3" fill="#f0c070"/>
+    <rect x="36" y="62" width="8" height="10" rx="3" fill="#f0c070"/>
+    <!-- pés -->
+    <rect x="64" y="62" width="8" height="10" rx="3" fill="#f0c070"/>
+    <rect x="75" y="62" width="8" height="10" rx="3" fill="#f0c070"/>
+    <!-- pulso animado (tremendo levemente) -->
+    <circle cx="48" cy="56" r="4" fill="rgba(240,255,80,0.4)">
+      <animate attributeName="r" values="4;6;4" dur="1.5s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.4;0.8;0.4" dur="1.5s" repeatCount="indefinite"/>
+    </circle>
+    <text x="48" y="90" text-anchor="middle" fill="#f0ff50" font-size="8" font-family="sans-serif">PRANCHA</text>
+  </svg>`,
+
+  rotacao: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- pessoa sentada inclinada -->
+    <circle cx="48" cy="30" r="7" fill="#f0c070"/>
+    <rect x="44" y="37" width="8" height="18" rx="3" fill="#f0ff50" transform="rotate(-20 48 46)"/>
+    <!-- pernas levantadas -->
+    <line x1="44" y1="54" x2="30" y2="68" stroke="#f0c070" stroke-width="5" stroke-linecap="round"/>
+    <line x1="52" y1="54" x2="66" y2="68" stroke="#f0c070" stroke-width="5" stroke-linecap="round"/>
+    <!-- peso rotacionando -->
+    <circle cx="28" cy="50" r="8" fill="#555">
+      <animate attributeName="cx" values="28;68;28" dur="2s" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="50;50;50" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <!-- braços girando -->
+    <line x1="44" y1="44" x2="28" y2="50" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="x2" values="28;68;28" dur="2s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="88" text-anchor="middle" fill="#f0ff50" font-size="8" font-family="sans-serif">TORÇÃO RUSSA</text>
+  </svg>`,
+
+  abwheel: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <line x1="5" y1="78" x2="91" y2="78" stroke="#2a2a4a" stroke-width="3"/>
+    <!-- roda -->
+    <circle cx="48" cy="70" r="10" fill="none" stroke="#888" stroke-width="3"/>
+    <line x1="38" y1="70" x2="58" y2="70" stroke="#f0c070" stroke-width="3"/>
+    <!-- posição inicial (ajoelhado) -->
+    <circle cx="48" cy="28" r="7" fill="#f0c070">
+      <animate attributeName="cy" values="28;38;28" dur="2.5s" repeatCount="indefinite"/>
+      <animate attributeName="cx" values="48;56;48" dur="2.5s" repeatCount="indefinite"/>
+    </circle>
+    <!-- corpo -->
+    <rect x="44" y="35" width="8" height="20" rx="3" fill="#f0ff50" transform="rotate(0 48 45)">
+      <animateTransform attributeName="transform" type="rotate" values="0 48 45;30 56 54;0 48 45" dur="2.5s" repeatCount="indefinite"/>
+    </rect>
+    <!-- braços -->
+    <line x1="48" y1="54" x2="48" y2="68" stroke="#f0c070" stroke-width="4" stroke-linecap="round">
+      <animate attributeName="x2" values="48;58;48" dur="2.5s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="rotate" values="0 48 54;20 48 54;0 48 54" dur="2.5s" repeatCount="indefinite"/>
+    </line>
+    <text x="48" y="94" text-anchor="middle" fill="#f0ff50" font-size="8" font-family="sans-serif">AB WHEEL</text>
+  </svg>`,
+
+  abdominal: `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+    <rect width="96" height="96" fill="#1a1a2e"/>
+    <!-- bola de pilates -->
+    <ellipse cx="48" cy="72" rx="30" ry="16" fill="#2a3a5a" stroke="#40ffcc" stroke-width="1.5"/>
+    <!-- pessoa deitada na bola -->
+    <rect x="20" y="52" width="56" height="10" rx="5" fill="#40ffcc"/>
+    <circle cx="76" cy="56" r="7" fill="#f0c070"/>
+    <!-- pernas dobradas -->
+    <line x1="24" y1="60" x2="18" y2="76" stroke="#f0c070" stroke-width="5" stroke-linecap="round"/>
+    <line x1="18" y1="76" x2="22" y2="80" stroke="#f0c070" stroke-width="4" stroke-linecap="round"/>
+    <!-- tronco subindo -->
+    <rect x="20" y="52" width="30" height="10" rx="5" fill="#f0ff50">
+      <animate attributeName="y" values="52;44;52" dur="2s" repeatCount="indefinite"/>
+    </rect>
+    <text x="48" y="94" text-anchor="middle" fill="#f0ff50" font-size="7" font-family="sans-serif">AB BOLA PILATES</text>
+  </svg>`,
+};
+
+function imgUrl(key) { return null; } // não usamos mais URLs externas
+function imgFb(key) { return SVGS[key] || null; }
+
+// ─── DAYS DATA ──────────────────────────────────────────────────────
+const DAYS = [
+  {
+    // SEG: Peito + Bíceps — empurra + puxa (braço)
+    // Sem agachamento/leg press (removidos). Afundo com halter permanece.
+    id:'seg', name:'Segunda', icon:'🫁', badge:'b-peito', badgeTxt:'Peito + Bíceps',
+    muscles:[
+      { name:'Peito', icon:'🫁', star:false, exercises:[
+        { key:'supino',     name:'Supino Reto c/ Halteres',      desc:'Banco plano. Halteres alinhados ao peito, cotovelos a 75°. Desça controlado, empurre explosivo. 4x10-12.', tennis:false },
+        { key:'supino_inc', name:'Supino Inclinado c/ Halteres', desc:'Banco a 30-45°. Foca na parte superior do peito. Controla a descida. 3x10.', tennis:false },
+        { key:'crucifixo',  name:'Crossover (Crucifixo no Cabo)', desc:'Polias altas, incline levemente à frente. Traz os cabos na frente do peito cruzando. Sente o alongamento máximo. 3x12.', tennis:false },
+      ]},
+      { name:'Bíceps', icon:'💪', star:false, exercises:[
+        { key:'rosca_dir', name:'Rosca Direta c/ Halteres',  desc:'Em pé, halteres em supinação. Sobe controlado, desce mais devagar ainda. Sem balanço de ombro. 3x12.', tennis:false },
+        { key:'rosca_alt', name:'Rosca Alternada c/ Halter', desc:'Um braço de cada vez. Supina o pulso no topo. Foca no pico de contração. 3x12 cada.', tennis:false },
+        { key:'martelo',   name:'Rosca Martelo',             desc:'Pegada neutra (polegar pra cima). Ativa o braquial — mais grossura no braço. 3x12.', tennis:false },
+      ]},
+    ]
+  },
+  {
+    // TER: Ombro + Tríceps — empurra completo
+    id:'ter', name:'Terça', icon:'🏋️', badge:'b-ombro', badgeTxt:'Ombro + Tríceps',
+    muscles:[
+      { name:'Ombro', icon:'🏋️', star:true, exercises:[
+        { key:'develop',  name:'Desenvolvimento c/ Halteres', desc:'Sentado no banco regulável. Halteres na altura da orelha. Empurre para cima sem travar. 4x10. ★ Força de saque.', tennis:true },
+        { key:'elevlat',  name:'Elevação Lateral c/ Halter',  desc:'Em pé, braços levemente dobrados. Eleva até a altura do ombro. Sem balançar o corpo. 3x15. ★ Estabilidade.', tennis:true },
+        { key:'facepull', name:'Face Pull no Crossover',      desc:'Polia alta, puxa em direção ao rosto com cotovelos pra fora. Protege o manguito rotador — essencial para tênis. 3x15.', tennis:true },
+      ]},
+      { name:'Tríceps', icon:'🔱', star:false, exercises:[
+        { key:'tricorda', name:'Tríceps Corda no Crossover', desc:'Polia alta, corda. Cotovelos fixos nos lados. Estende completamente separando a corda no final. 4x12.', tennis:false },
+        { key:'tritesta', name:'Tríceps Testa c/ Halteres',  desc:'Banco plano, halteres. Desce até a testa mantendo cotovelos fixos. 3x10.', tennis:false },
+        { key:'mergulho', name:'Mergulho no Banco',          desc:'Mãos no banco, pés no chão. Desce até cotovelo a 90°. Adicione peso no colo para progredir. 3x máximo.', tennis:false },
+      ]},
+    ]
+  },
+  {
+    // QUA: Perna completa — só equipamentos disponíveis
+    id:'qua', name:'Quarta', icon:'🦵', badge:'b-bicep', badgeTxt:'Perna ★ Tennis',
+    muscles:[
+      { name:'Perna', icon:'🦵', star:true, exercises:[
+        { key:'extensora', name:'Mesa Extensora',      desc:'Foca no quadríceps. Sobe até estender o joelho, desce lento 3 segundos. Pausa 1 seg no topo. 4x12.', tennis:true },
+        { key:'flexora',   name:'Mesa Flexora',        desc:'Foca no posterior da coxa. Fundamental para sprint e mudança de direção no tênis. Desce controlado. 4x12.', tennis:true },
+        { key:'afundo',    name:'Afundo c/ Halteres',  desc:'Passo largo à frente, joelho traseiro quase no chão. Segura halteres para sobrecarga. Simula o movimento lateral do tênis. 3x12 cada.', tennis:true },
+      ]},
+      { name:'Panturrilha + Core', icon:'🔥', star:true, exercises:[
+        { key:'pantur',  name:'Panturrilha em Pé c/ Halter', desc:'Segura halter, eleva o calcanhar ao máximo, pausa 2 seg no topo. Panturrilha forte = agilidade na quadra. 4x20.', tennis:true },
+        { key:'prancha', name:'Prancha (Plank)',              desc:'Cotovelos no chão, corpo reto. Core contraído o tempo todo. 3x 45-60 seg. ★ Base de todo movimento no tênis.', tennis:true },
+        { key:'rotacao', name:'Torção Russa c/ Halter',       desc:'Sentado na bola de pilates ou no chão, inclinado, pés levantados. Gira o tronco lado a lado com halter. 3x20.', tennis:true },
+      ]},
+    ]
+  },
+  {
+    // QUI: Tênis — conta como dia ativo no desafio
+    id:'qui', name:'Quinta', icon:'🎾', badge:'b-ombro', badgeTxt:'🎾 Tênis', tennis:true,
+  },
+  {
+    // SEX: Costa + Bíceps — puxa completo com halteres e crossover
+    id:'sex', name:'Sexta', icon:'🔙', badge:'b-ombro', badgeTxt:'Costa + Bíceps',
+    muscles:[
+      { name:'Costa', icon:'🔙', star:false, exercises:[
+        { key:'remunilat',  name:'Remada Unilateral c/ Halter',  desc:'Apoie um joelho no banco. Halter sobe até o quadril. Cotovelo riscando a lateral. Ótimo para dorsais. 4x12 cada.', tennis:false },
+        { key:'puxadaneut', name:'Remada no Crossover (baixo)',  desc:'Polia baixa, sente-se e puxa o cabo em direção ao abdômen. Escápulas retraem no final. 4x10.', tennis:false },
+        { key:'pullover',   name:'Pull-over c/ Halter',          desc:'Banco plano, halter com as duas mãos. Baixa atrás da cabeça com braços semi-estendidos. Ótimo para dorsais e serrátil. 3x12.', tennis:false },
+      ]},
+      { name:'Bíceps', icon:'💪', star:false, exercises:[
+        { key:'rosca_dir', name:'Rosca Direta c/ Halteres',       desc:'Em pé. Sobe controlado, desce mais devagar. Sem balanço. 3x12.', tennis:false },
+        { key:'rosca_alt', name:'Rosca no Crossover (cabo baixo)', desc:'Polia baixa, rosca com cabo. Tensão constante do início ao fim — mais difícil que o halter. 3x12 cada.', tennis:false },
+        { key:'martelo',   name:'Rosca Martelo c/ Halter',         desc:'Pegada neutra. Ativa o braquial e braquiorradial. Mais grossura e espessura no braço. 3x12.', tennis:false },
+      ]},
+    ]
+  },
+  {
+    // SAB: Core + Glúteo/Perna leve — sem step-up, sem ab wheel
+    id:'sab', name:'Sábado', icon:'🔥', badge:'b-bicep', badgeTxt:'Core + Glúteo ★',
+    muscles:[
+      { name:'Core', icon:'🔥', star:true, exercises:[
+        { key:'prancha',  name:'Prancha com Bola de Pilates', desc:'Cotovelos na bola de pilates, corpo reto. Instabilidade da bola ativa o core muito mais. 3x 40-50 seg. ★ Tronco no tênis.', tennis:true },
+        { key:'rotacao',  name:'Torção Russa c/ Halter',      desc:'Sentado na bola de pilates (instável!) ou no chão. Gira o tronco com halter. Progressão natural. 3x20.', tennis:true },
+        { key:'abdominal',name:'Abdominal na Bola de Pilates', desc:'Deite na bola posicionada na lombar. Amplitude maior que no chão. Controla a subida e descida. 3x20.', tennis:false },
+      ]},
+      { name:'Glúteo + Perna', icon:'🦵', star:true, exercises:[
+        { key:'sumo',   name:'Agachamento Sumô c/ Halter',    desc:'Pés bem abertos, dedos para fora, halter no centro. Ativa glúteo e adutores. Excelente para o lateral do tênis. 4x12.', tennis:true },
+        { key:'flexora',name:'Mesa Flexora (finalização)',     desc:'Série de finalização. Foco no alongamento controlado. Desce em 4 segundos. 3x15 leve.', tennis:true },
+        { key:'pantur2',name:'Panturrilha Sentado c/ Halter', desc:'Sentado no banco, halter na coxa. Eleva o calcanhar. Pausa 2 seg. Variação para músculo sóleo. 4x20.', tennis:true },
+      ]},
+    ]
+  },
+  {
+    // DOM: Cardio leve — bicicleta e/ou esteira
+    id:'dom', name:'Domingo', icon:'🚴', badge:'b-rest', badgeTxt:'Cardio Leve', cardio:true,
+  }
+];
+
+// ─── STATE ──────────────────────────────────────────────────────────
+// ─── STORAGE ────────────────────────────────────────────────────────
+function loadState() {
+  try {
+    const raw = localStorage.getItem('rr7_treino_v4');
+    if (raw) { const s = JSON.parse(raw); if (s && s.day !== undefined) return s; }
+  } catch(e) {}
+  return { day: 0, sets: {}, weeksCompleted: [], startDate: null, daysLogged: {} };
+}
+
+let state = loadState();
+if (!state.weeksCompleted) state.weeksCompleted = [];
+if (!state.startDate) state.startDate = null;
+if (!state.daysLogged) state.daysLogged = {};
+
+function save() {
+  try { localStorage.setItem('rr7_treino_v4', JSON.stringify(state)); } catch(e) {}
+}
+
+// ─── DATES ──────────────────────────────────────────────────────────
+function getStartDate() {
+  if (state.startDate) return new Date(state.startDate);
+  return null;
+}
+
+function weekDates(weekIndex) {
+  const start = getStartDate();
+  if (!start) return { from: '—', to: '—' };
+  const monday = new Date(start);
+  monday.setDate(monday.getDate() + weekIndex * 7);
+  const sunday = new Date(monday);
+  sunday.setDate(sunday.getDate() + 6);
+  const fmt = d => d.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' });
+  return { from: fmt(monday), to: fmt(sunday) };
+}
+
+function currentWeekIndex() {
+  return Math.floor((state.day > 0 ? state.day - 1 : 0) / 7);
+}
+
+// ─── DAY COUNTER ────────────────────────────────────────────────────
+function chDay(d) {
+  if (d > 0 && state.day === 0) {
+    // First day — set start date to today
+    state.startDate = new Date().toISOString().split('T')[0];
+  }
+  state.day = Math.max(0, Math.min(100, (state.day || 0) + d));
+  save(); renderProgress(); renderWeekTracker(); renderWeek();
+}
+
+function renderProgress() {
+  const d = state.day || 0;
+  document.getElementById('dayNum').textContent = d;
+  document.getElementById('pCount').textContent = `Dia ${d} / 100`;
+  document.getElementById('pBar').style.width = d + '%';
+}
+
+// ─── WEEK TRACKER ───────────────────────────────────────────────────
+function renderWeekTracker() {
+  const grid = document.getElementById('wtGrid');
+  const TOTAL_WEEKS = 14;
+  const completedCount = state.weeksCompleted.length;
+  document.getElementById('wtCount').textContent = `${completedCount} / ${TOTAL_WEEKS} semanas`;
+
+  let html = '';
+  for (let w = 0; w < TOTAL_WEEKS; w++) {
+    const done = state.weeksCompleted.includes(w);
+    const curr = w === currentWeekIndex() && !done;
+    const dates = weekDates(w);
+    const statusTag = done ? 'done-tag' : (curr ? 'curr-tag' : 'pend-tag');
+    const statusTxt = done ? 'COMPLETA ✓' : (curr ? 'SEMANA ATUAL' : 'PENDENTE');
+    html += `
+      <div class="wt-row ${done ? 'done' : ''}">
+        <div class="wt-num">${w + 1}</div>
+        <div class="wt-dates">
+          <div class="wt-date-range">${dates.from} → ${dates.to}</div>
+          <div class="wt-status ${statusTag}">${statusTxt}</div>
+        </div>
+        <div class="wt-check">${done ? '✓' : ''}</div>
+      </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+// ─── RESET ──────────────────────────────────────────────────────────
+function confirmReset() {
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+}
+function doReset() {
+  // Mark current week as done
+  const cw = currentWeekIndex();
+  if (!state.weeksCompleted.includes(cw)) state.weeksCompleted.push(cw);
+  // Clear all sets
+  state.sets = {};
+  save();
+  closeConfirm();
+  renderWeekTracker();
+  renderWeek();
+}
+
+// ─── WEEK GRID ──────────────────────────────────────────────────────
+function renderWeek() {
+  const grid = document.getElementById('weekGrid');
+  grid.innerHTML = '';
+  DAYS.forEach(day => {
+    const card = document.createElement('div');
+    card.className = 'day-card';
+    card.onclick = () => openModal(day.id);
+    let chips = '';
+    let totalSets = 0, doneSets = 0;
+    const isSpecial = day.rest || day.tennis || day.cardio;
+
+    if (!isSpecial) {
+      day.muscles.forEach(m => {
+        chips += `<span class="muscle-chip${m.star?' star':''}">${m.icon} ${m.name}${m.star?' ★':''}</span>`;
+        m.exercises.forEach(ex => {
+          totalSets += 3;
+          const done = (state.sets[day.id+'_'+ex.key]||[]).filter(Boolean).length;
+          doneSets += Math.min(done, 3);
+        });
+      });
+    }
+
+    const pct = totalSets ? Math.round((doneSets/totalSets)*100) : 0;
+    const dayDone = state.daysLogged && state.daysLogged[day.id];
+    let subText = '';
+    if (day.tennis) subText = '🎾 Conta como dia ativo no desafio';
+    else if (day.cardio) subText = '🚴 Bicicleta · 🏃 Esteira · Cardio leve';
+    else if (day.rest) subText = 'Recuperação ativa · Mobilidade';
+    else subText = day.muscles.map(m=>m.name).join(' + ');
+
+    card.innerHTML = `
+      <div class="day-header">
+        <div class="day-left">
+          <div class="day-icon">${day.icon}</div>
+          <div>
+            <div class="day-name">${day.name}</div>
+            <div class="day-sub">${subText}</div>
+          </div>
+        </div>
+        <div class="day-badge ${day.badge}">${day.badgeTxt}${(pct===100||dayDone)?' ✓':''}</div>
+      </div>
+      ${chips ? `<div class="day-muscles-preview">${chips}</div>` : ''}
+      <div class="day-done-bar"><div class="day-done-fill" style="width:${dayDone&&!totalSets?100:pct}%"></div></div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ─── MODAL ──────────────────────────────────────────────────────────
+function openModal(dayId) {
+  const day = DAYS.find(d => d.id === dayId);
+  document.getElementById('modalTitle').textContent = day.name;
+  const body = document.getElementById('modalBody');
+
+  // TÊNIS
+  if (day.tennis) {
+    const logged = state.daysLogged && state.daysLogged[day.id];
+    body.innerHTML = `
+      <div class="rest-modal-body">
+        <div class="rest-emoji">🎾</div>
+        <div class="rest-title">Dia de Tênis</div>
+        <div class="rest-sub" style="margin-bottom:20px">Sua partida de hoje conta como atividade física no desafio de 100 dias!<br><br>Vá jogar e depois volte aqui para registrar.</div>
+        ${logged
+          ? `<div style="color:var(--accent2);font-weight:700;font-size:13px;margin-bottom:12px">✓ DIA REGISTRADO!</div>`
+          : `<button class="finish-btn" onclick="logSpecialDay('${day.id}')">🎾 Registrar dia de tênis</button>`
+        }
+      </div>`;
+    document.getElementById('modalOverlay').classList.add('open');
+    return;
+  }
+
+  // CARDIO
+  if (day.cardio) {
+    const logged = state.daysLogged && state.daysLogged[day.id];
+    body.innerHTML = `
+      <div class="rest-modal-body">
+        <div class="rest-emoji">🚴</div>
+        <div class="rest-title">Cardio Leve</div>
+        <div class="rest-sub" style="margin-bottom:20px">Bicicleta ou Esteira.<br>20–40 minutos em ritmo leve/moderado.<br>Recuperação ativa — mantém o metabolismo sem sobrecarregar.</div>
+        <div style="display:flex;gap:10px;justify-content:center;margin-bottom:16px">
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;font-size:22px;text-align:center">🚴<div style="font-size:11px;color:var(--muted);margin-top:4px">Bicicleta</div></div>
+          <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 18px;font-size:22px;text-align:center">🏃<div style="font-size:11px;color:var(--muted);margin-top:4px">Esteira</div></div>
+        </div>
+        ${logged
+          ? `<div style="color:var(--accent2);font-weight:700;font-size:13px;margin-bottom:12px">✓ DIA REGISTRADO!</div>`
+          : `<button class="finish-btn" onclick="logSpecialDay('${day.id}')">✓ Registrar cardio de hoje</button>`
+        }
+      </div>`;
+    document.getElementById('modalOverlay').classList.add('open');
+    return;
+  }
+
+  // DESCANSO (não conta no desafio)
+  if (day.rest) {
+    body.innerHTML = `<div class="rest-modal-body"><div class="rest-emoji">💤</div><div class="rest-title">Descanso</div><div class="rest-sub">Recuperação é parte do treino.<br>Mobilidade, alongamento ou caminhada leve.</div></div>`;
+    document.getElementById('modalOverlay').classList.add('open');
+    return;
+  }
+
+  // TREINO NORMAL
+  let html = '';
+  day.muscles.forEach(m => {
+    html += `<div class="muscle-section"><div class="muscle-section-title"><span>${m.icon}</span>${m.name}${m.star?' <span style="color:var(--accent);font-size:12px;">★ TENNIS</span>':''}</div>`;
+    m.exercises.forEach(ex => {
+      const k = day.id + '_' + ex.key;
+      const sets = state.sets[k] || [false,false,false];
+      const svgContent = SVGS[ex.key] || `<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg"><rect width="96" height="96" fill="#1a1a2e"/><text x="48" y="54" text-anchor="middle" font-size="36">💪</text></svg>`;
+      html += `
+        <div class="ex-card" id="card_${k}">
+          <div class="ex-top">
+            <div class="ex-img">${svgContent}</div>
+            <div class="ex-info">
+              <div class="ex-name">${ex.name}</div>
+              <div class="ex-desc">${ex.desc}</div>
+              ${ex.tennis ? '<div class="ex-tennis">🎾 Tennis Performance</div>' : ''}
+            </div>
+          </div>
+          <div class="ex-sets" id="sets_${k}">
+            ${renderSetsInner(k, sets)}
+          </div>
+        </div>`;
+    });
+    html += `</div>`;
+  });
+  html += `<div class="modal-footer"><button class="finish-btn" onclick="finishWorkout('${day.id}')">✓ Concluir treino — +1 dia no desafio</button></div>`;
+  body.innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function renderSetsInner(k, sets) {
+  const done = sets.filter(Boolean).length;
+  const dots = sets.map((d,i) => `<div class="set-dot${d?' done':''}" onclick="toggleSet('${k}',${i})"></div>`).join('');
+  return `
+    <div class="sets-label">${done===sets.length ? '<span class="ex-done-badge">✓ COMPLETO</span>' : `Séries: ${done}/${sets.length}`}</div>
+    <div class="set-dots">${dots}</div>
+    <button class="sets-reset" onclick="resetSets('${k}')" title="Resetar">↺</button>`;
+}
+
+function toggleSet(k, i) {
+  if (!state.sets[k]) state.sets[k] = [false,false,false];
+  state.sets[k][i] = !state.sets[k][i];
+  save();
+  const el = document.getElementById('sets_'+k);
+  if (el) el.innerHTML = renderSetsInner(k, state.sets[k]);
+  renderWeek();
+}
+
+function resetSets(k) {
+  state.sets[k] = [false,false,false];
+  save();
+  const el = document.getElementById('sets_'+k);
+  if (el) el.innerHTML = renderSetsInner(k, state.sets[k]);
+  renderWeek();
+}
+
+function finishWorkout(dayId) {
+  // Conta +1 dia no desafio automaticamente
+  if (!state.daysLogged) state.daysLogged = {};
+  if (!state.daysLogged[dayId]) {
+    state.daysLogged[dayId] = true;
+    if (state.day === 0) state.startDate = new Date().toISOString().split('T')[0];
+    state.day = Math.min(100, (state.day || 0) + 1);
+  }
+  save();
+  closeModalBtn();
+  renderProgress();
+  renderWeekTracker();
+}
+
+function logSpecialDay(dayId) {
+  if (!state.daysLogged) state.daysLogged = {};
+  if (!state.daysLogged[dayId]) {
+    state.daysLogged[dayId] = true;
+    if (state.day === 0) state.startDate = new Date().toISOString().split('T')[0];
+    state.day = Math.min(100, (state.day || 0) + 1);
+    save();
+    renderProgress();
+    renderWeekTracker();
+  }
+  // Atualiza o modal para mostrar registrado
+  const day = DAYS.find(d => d.id === dayId);
+  openModal(dayId);
+}
+
+function closeModal(e) { if (e.target === document.getElementById('modalOverlay')) closeModalBtn(); }
+function closeModalBtn() { document.getElementById('modalOverlay').classList.remove('open'); renderWeek(); }
+
+// ─── COPY LINK ───────────────────────────────────────────────────────
+// ─── EXPORT / IMPORT ─────────────────────────────────────────────────
+function exportProgress() {
+  save();
+  const code = btoa(JSON.stringify(state));
+  document.getElementById('exportTxt').value = code;
+  document.getElementById('exportOverlay').classList.add('open');
+}
+function closeExport() {
+  document.getElementById('exportOverlay').classList.remove('open');
+}
+function selectExportText() {
+  const ta = document.getElementById('exportTxt');
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, 99999);
+}
+function openImport() {
+  document.getElementById('importTxt').value = '';
+  document.getElementById('importOverlay').classList.add('open');
+}
+function closeImport() {
+  document.getElementById('importOverlay').classList.remove('open');
+}
+function doImport() {
+  const code = document.getElementById('importTxt').value.trim();
+  try {
+    const s = JSON.parse(atob(code));
+    if (s && s.day !== undefined) {
+      state = s;
+      if (!state.weeksCompleted) state.weeksCompleted = [];
+      if (!state.startDate) state.startDate = null;
+      save();
+      closeImport();
+      renderProgress();
+      renderWeekTracker();
+      renderWeek();
+    } else { alert('Código inválido.'); }
+  } catch(e) { alert('Código inválido. Verifique se copiou tudo corretamente.'); }
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────
+renderProgress();
+renderWeekTracker();
+renderWeek();
+</script>
+</body>
+</html>
